@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Hunter — Reserva Maguary</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; }
+  header { background: #0a3d2e; color: white; padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: #1D9E75; flex-shrink: 0; }
+  .logo-title { font-size: 16px; font-weight: 600; }
+  .logo-sub { font-size: 12px; opacity: 0.6; margin-top: 1px; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hbadge { font-size: 11px; padding: 4px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.1); }
+  .hbadge-warn { background: rgba(255,200,0,0.15); color: #ffd966; border-color: rgba(255,200,0,0.2); }
+  .container { max-width: 1260px; margin: 0 auto; padding: 2rem; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .metric-card { background: white; border-radius: 12px; padding: 1rem 1.1rem; border: 1px solid #e8e6e0; }
+  .metric-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .metric-value { font-size: 24px; font-weight: 600; color: #0a3d2e; }
+  .metric-sub { font-size: 11px; color: #aaa; margin-top: 3px; }
+  .card { background: white; border-radius: 12px; border: 1px solid #e8e6e0; padding: 1.5rem; margin-bottom: 1.25rem; }
+  .card-title { font-size: 13px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1rem; }
+  .cats-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .cat-btn { padding: 6px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1.5px solid #e0ddd6; background: white; color: #666; transition: all 0.15s; font-family: inherit; }
+  .cat-btn:hover { border-color: #1D9E75; color: #1D9E75; }
+  .cat-btn.on { background: #0a3d2e; color: white; border-color: #0a3d2e; }
+  .config-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  select { padding: 8px 12px; font-size: 13px; border-radius: 8px; border: 1.5px solid #e0ddd6; background: white; color: #1a1a1a; font-family: inherit; cursor: pointer; outline: none; }
+  select:focus { border-color: #1D9E75; }
+  .btn-go { padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #1D9E75; color: white; border: none; font-family: inherit; transition: all 0.15s; }
+  .btn-go:hover { background: #0F6E56; }
+  .btn-go:disabled { background: #c0c0c0; cursor: not-allowed; }
+  .btn-sec { padding: 10px 18px; border-radius: 8px; font-size: 13px; cursor: pointer; background: white; color: #555; border: 1.5px solid #e0ddd6; font-family: inherit; transition: all 0.15s; }
+  .btn-sec:hover { border-color: #999; color: #333; }
+  .btn-danger { padding: 10px 18px; border-radius: 8px; font-size: 13px; cursor: pointer; background: white; color: #dc2626; border: 1.5px solid #fca5a5; font-family: inherit; }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-sm { padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; background: white; color: #555; border: 1px solid #e0ddd6; font-family: inherit; white-space: nowrap; }
+  .btn-sm:hover { border-color: #1D9E75; color: #1D9E75; }
+  .btn-wa { background: #25D366 !important; color: white !important; border-color: #25D366 !important; }
+  .btn-wa:hover { background: #1da851 !important; }
+  .status-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #666; min-height: 34px; padding: 6px 0; }
+  .spinner { display: inline-block; width: 15px; height: 15px; border: 2px solid #e0ddd6; border-top-color: #1D9E75; border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .prog-wrap { height: 4px; background: #e8e6e0; border-radius: 2px; margin-bottom: 1rem; overflow: hidden; display: none; }
+  .prog-bar { height: 100%; background: #1D9E75; border-radius: 2px; transition: width 0.3s; }
+  .filter-row { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .fbtn { padding: 5px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1.5px solid #e0ddd6; background: white; color: #666; font-family: inherit; transition: all 0.15s; }
+  .fbtn:hover { border-color: #1D9E75; color: #1D9E75; }
+  .fbtn.on { background: #0a3d2e; color: white; border-color: #0a3d2e; }
+  .fbtn-inv.on { background: #185FA5; border-color: #185FA5; }
+  .fbtn-mor.on { background: #639922; border-color: #639922; }
+  .fbtn-cel.on { background: #7c3aed; border-color: #7c3aed; }
+  .search-inp { margin-left: auto; padding: 6px 14px; border-radius: 20px; font-size: 12px; border: 1.5px solid #e0ddd6; font-family: inherit; outline: none; width: 180px; }
+  .search-inp:focus { border-color: #1D9E75; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 8px; border-bottom: 1.5px solid #e8e6e0; white-space: nowrap; }
+  td { padding: 10px 8px; border-bottom: 1px solid #f0ede8; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #faf9f7; }
+  .lead-name { font-weight: 600; font-size: 13px; color: #1a1a1a; margin-bottom: 2px; }
+  .lead-addr { font-size: 11px; color: #999; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lead-cat { font-size: 11px; color: #777; background: #f5f4f0; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+  .b-inv { background: #dbeafe; color: #1e40af; }
+  .b-mor { background: #dcfce7; color: #166534; }
+  .b-cel { background: #ede9fe; color: #5b21b6; }
+  .b-fix { background: #fee2e2; color: #991b1b; }
+  .b-inc { background: #fef9c3; color: #854d0e; }
+  .score-c { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 700; }
+  .s-hi { background: #dcfce7; color: #166534; }
+  .s-md { background: #fef9c3; color: #854d0e; }
+  .s-lo { background: #fee2e2; color: #991b1b; }
+  .td-act { display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; }
+  .arg-cell { font-size: 11px; color: #666; max-width: 180px; line-height: 1.4; }
+  .tel-cell { font-size: 12px; white-space: nowrap; }
+  .empty-st { text-align: center; padding: 4rem 1rem; color: #bbb; }
+  .export-bar { display: none; align-items: center; gap: 10px; padding-top: 1rem; margin-top: 1rem; border-top: 1px solid #e8e6e0; flex-wrap: wrap; }
+  .export-lbl { font-size: 13px; color: #666; flex: 1; min-width: 160px; }
+  .info-strip { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #166534; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .toggle-label { font-size: 13px; color: #555; }
+  .toggle-wrap { display: flex; align-items: center; gap: 6px; }
+  .tog { position: relative; width: 36px; height: 20px; cursor: pointer; }
+  .tog input { opacity: 0; width: 0; height: 0; }
+  .tog-sl { position: absolute; top:0; left:0; right:0; bottom:0; background: #e0ddd6; border-radius: 20px; transition: 0.2s; }
+  .tog-sl:before { content:''; position:absolute; width:14px; height:14px; left:3px; bottom:3px; background:white; border-radius:50%; transition:0.2s; }
+  .tog input:checked + .tog-sl { background: #1D9E75; }
+  .tog input:checked + .tog-sl:before { transform: translateX(16px); }
+  @media (max-width: 900px) { .metrics-grid { grid-template-columns: repeat(3,1fr); } .container { padding: 1rem; } }
+  @media (max-width: 600px) { .metrics-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div>
+      <div class="logo-title">Lead Hunter v3</div>
+      <div class="logo-sub">Reserva Maguary — Ananindeua, Pará</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="hbadge hbadge-warn" id="seen-badge">0 já vistos</span>
+    <span class="hbadge">Google Places + IA</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="metrics-grid">
+    <div class="metric-card"><div class="metric-label">Total</div><div class="metric-value" id="m-total">0</div><div class="metric-sub">leads</div></div>
+    <div class="metric-card"><div class="metric-label">Celulares</div><div class="metric-value" id="m-cel" style="color:#7c3aed">0</div><div class="metric-sub">prontos WA</div></div>
+    <div class="metric-card"><div class="metric-label">Fixos</div><div class="metric-value" id="m-fix" style="color:#dc2626">0</div><div class="metric-sub">descartados</div></div>
+    <div class="metric-card"><div class="metric-label">Investidores</div><div class="metric-value" id="m-inv" style="color:#185FA5">0</div><div class="metric-sub">perfil</div></div>
+    <div class="metric-card"><div class="metric-label">Moradia</div><div class="metric-value" id="m-mor" style="color:#639922">0</div><div class="metric-sub">perfil</div></div>
+    <div class="metric-card"><div class="metric-label">Score 7+</div><div class="metric-value" id="m-hi" style="color:#0a3d2e">0</div><div class="metric-sub">alta prioridade</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Configurar busca</div>
+    <div class="info-strip">✅ Deduplicação ativa — <span id="seen-total">0</span> place_ids registrados. Fixos e telefones sem WhatsApp são automaticamente marcados.</div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">Filtros inteligentes:</span>
+      <div class="toggle-wrap">
+        <label class="tog"><input type="checkbox" id="tog-celular" checked><span class="tog-sl"></span></label>
+        <span style="font-size:12px;color:#555">Mostrar só celulares</span>
+      </div>
+      <div class="toggle-wrap">
+        <label class="tog"><input type="checkbox" id="tog-validar" checked><span class="tog-sl"></span></label>
+        <span style="font-size:12px;color:#555">Validar número antes de adicionar</span>
+      </div>
+      <div class="toggle-wrap">
+        <label class="tog"><input type="checkbox" id="tog-autodescartar" checked><span class="tog-sl"></span></label>
+        <span style="font-size:12px;color:#555">Descartar fixos automaticamente</span>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:#999;margin-bottom:8px;">Categorias de negócio</div>
+    <div class="cats-grid">
+      <button class="cat-btn on" data-cat="real_estate_agency">🏢 Imobiliárias</button>
+      <button class="cat-btn on" data-cat="lawyer">⚖️ Advogados</button>
+      <button class="cat-btn on" data-cat="doctor">🩺 Médicos</button>
+      <button class="cat-btn on" data-cat="dentist">🦷 Dentistas</button>
+      <button class="cat-btn on" data-cat="accounting">📊 Contadores</button>
+      <button class="cat-btn on" data-cat="car_dealer">🚗 Concessionárias</button>
+      <button class="cat-btn" data-cat="restaurant">🍽️ Restaurantes</button>
+      <button class="cat-btn" data-cat="store">🛍️ Comércio</button>
+      <button class="cat-btn" data-cat="gym">💪 Academias</button>
+      <button class="cat-btn" data-cat="insurance_agency">🛡️ Seguradoras</button>
+      <button class="cat-btn" data-cat="hospital">🏥 Clínicas</button>
+      <button class="cat-btn" data-cat="school">🎓 Escolas</button>
+      <button class="cat-btn" data-cat="beauty_salon">💅 Salões</button>
+      <button class="cat-btn" data-cat="supermarket">🛒 Supermercados</button>
+    </div>
+    <div class="config-row">
+      <select id="sel-region">
+        <option value="-1.3667,-48.3833">Ananindeua — centro</option>
+        <option value="-1.3500,-48.4000">Ananindeua — norte</option>
+        <option value="-1.3850,-48.3600">Ananindeua — sul</option>
+        <option value="-1.3700,-48.4200">Ananindeua — oeste</option>
+        <option value="-1.4558,-48.5044">Belém — centro</option>
+        <option value="-1.4200,-48.4700">Belém — norte</option>
+        <option value="-1.4800,-48.4500">Belém — sul</option>
+      </select>
+      <select id="sel-radius">
+        <option value="2000">Raio 2km</option>
+        <option value="5000" selected>Raio 5km</option>
+        <option value="8000">Raio 8km</option>
+        <option value="15000">Raio 15km</option>
+      </select>
+    </div>
+    <div class="config-row">
+      <button class="btn-go" id="btn-buscar" onclick="iniciarBusca()">🔍 Buscar até 300 leads</button>
+      <button class="btn-sec" onclick="limparLista()">🗑️ Limpar lista</button>
+      <button class="btn-danger" onclick="resetarVistos()">⚠️ Resetar histórico</button>
+    </div>
+    <div class="status-bar" id="status-bar"></div>
+    <div class="prog-wrap" id="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="filter-row">
+      <button class="fbtn on" onclick="setFilter('todos',this)">Todos</button>
+      <button class="fbtn fbtn-cel" onclick="setFilter('celular',this)">📱 Celular</button>
+      <button class="fbtn" onclick="setFilter('fixo',this)">☎️ Fixo</button>
+      <button class="fbtn fbtn-inv" onclick="setFilter('investidor',this)">Investidor</button>
+      <button class="fbtn fbtn-mor" onclick="setFilter('moradia',this)">Moradia</button>
+      <button class="fbtn" onclick="setFilter('alto',this)">Score 7+</button>
+      <input type="text" class="search-inp" id="search-box" placeholder="🔍 Nome..." oninput="renderTable()">
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome / Endereço</th>
+            <th>Categoria</th>
+            <th>Telefone</th>
+            <th>Tipo</th>
+            <th>Perfil</th>
+            <th>Score</th>
+            <th>Argumento</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="leads-body"></tbody>
+      </table>
+      <div id="empty-state" class="empty-st">
+        <div style="font-size:40px;margin-bottom:10px;">🗺️</div>
+        <div style="font-size:14px;">Selecione as categorias e clique em <strong>Buscar até 300 leads</strong></div>
+        <div style="font-size:12px;color:#ccc;margin-top:6px;">Fixos são automaticamente descartados. Apenas celulares entram na lista.</div>
+      </div>
+    </div>
+    <div class="export-bar" id="export-bar">
+      <span class="export-lbl" id="export-lbl"></span>
+      <button class="btn-sec" onclick="exportarCSV('todos')">⬇️ Exportar todos CSV</button>
+      <button class="btn-sec" onclick="exportarCSV('celular')">📱 Exportar só celulares</button>
+      <button class="btn-sec" onclick="copiarNumeros()">📋 Copiar números</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GKEY = 'AIzaSyAeBo0hxhb-SVieH7OhXBVTeu_fnuRqSk4';
+const SEEN_KEY = 'lh_seen_v3';
+const MAX = 300;
+let allLeads = [];
+let currentFilter = 'todos';
+
+const catMap = { real_estate_agency:'Imobiliária', lawyer:'Advogado', doctor:'Médico', dentist:'Dentista', accounting:'Contador', car_dealer:'Concessionária', restaurant:'Restaurante', store:'Comércio', gym:'Academia', insurance_agency:'Seguradora', hospital:'Clínica', school:'Escola', beauty_salon:'Salão', supermarket:'Supermercado' };
+function catLabel(c) { return catMap[c] || c; }
+
+function getSeenIds() { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)||'[]')); } catch(e) { return new Set(); } }
+function addSeenIds(ids) { const s=getSeenIds(); ids.forEach(i=>s.add(i)); localStorage.setItem(SEEN_KEY,JSON.stringify([...s])); updateSeenBadge(); }
+function updateSeenBadge() { const n=getSeenIds().size; document.getElementById('seen-badge').textContent=n+' já vistos'; document.getElementById('seen-total').textContent=n; }
+function resetarVistos() { if(confirm('Resetar histórico?')) { localStorage.removeItem(SEEN_KEY); updateSeenBadge(); setStatus('✅ Histórico resetado.'); } }
+
+document.querySelectorAll('.cat-btn').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
+
+function setStatus(msg,loading=false) {
+  const el=document.getElementById('status-bar');
+  if(!msg){el.innerHTML='';return;}
+  el.innerHTML=loading?`<div class="spinner"></div> ${msg}`:`<span>ℹ️ ${msg}</span>`;
+}
+function setProgress(p) { document.getElementById('prog-wrap').style.display=(p>0&&p<100)?'block':'none'; document.getElementById('prog-bar').style.width=p+'%'; }
+function setFilter(f,btn) { currentFilter=f; document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); renderTable(); }
+function getSelectedCats() { return [...document.querySelectorAll('.cat-btn.on')].map(b=>b.dataset.cat); }
+
+// Validação local de telefone brasileiro
+function validarTelefone(raw) {
+  if (!raw) return { tipo: 'sem_numero', isCelular: false };
+  const clean = raw.replace(/\D/g,'').replace(/^(\+?55)/,'');
+  if (clean.length === 11 && clean[2] === '9') return { tipo: 'celular', isCelular: true, clean };
+  if (clean.length === 10) return { tipo: 'fixo', isCelular: false, clean };
+  if (clean.length === 11 && clean[2] !== '9') return { tipo: 'fixo', isCelular: false, clean };
+  if (clean.startsWith('0800') || clean.startsWith('4003')) return { tipo: 'fixo_especial', isCelular: false, clean };
+  return { tipo: 'inconclusivo', isCelular: false, clean };
+}
+
+async function fetchPlacesPage(cat, lat, lng, radius, pagetoken) {
+  try {
+    let url = `/api/places?type=${cat}&lat=${lat}&lng=${lng}&radius=${radius}&key=${GKEY}`;
+    if (pagetoken) url += `&pagetoken=${encodeURIComponent(pagetoken)}`;
+    const res = await fetch(url);
+    return await res.json();
+  } catch(e) { return { results:[], status:'ERROR' }; }
+}
+
+async function fetchEnrich(placeId) {
+  try {
+    const res = await fetch(`/api/enrich?place_id=${placeId}&key=${GKEY}`);
+    return await res.json();
+  } catch(e) { return {}; }
+}
+
+async function fetchAllPlaces(cat, lat, lng, radius) {
+  const seen = getSeenIds();
+  let results = [];
+  let pagetoken = null;
+  let pages = 0;
+  do {
+    if (pagetoken) await new Promise(r=>setTimeout(r,2000));
+    const data = await fetchPlacesPage(cat, lat, lng, radius, pagetoken);
+    if (data.status === 'REQUEST_DENIED') { alert('Places API não ativada.'); return []; }
+    const novos = (data.results||[]).filter(p=>!seen.has(p.place_id));
+    results = results.concat(novos.map(p=>({ place_id:p.place_id, nome:p.name, endereco:p.vicinity||'', categoria:cat, telefone:'', tipo_tel:'', is_celular:false, perfil:'', score:0, argumento:'', classificado:false })));
+    pagetoken = data.next_page_token||null;
+    pages++;
+  } while(pagetoken && pages<3 && results.length<MAX);
+  return results;
+}
+
+async function classifyWithAI(lead) {
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:300,
+        system:`Classifique leads para o Reserva Maguary — condomínio fechado em Ananindeua, Pará. Ticket R$95.000 à vista ou R$150.000 parcelado em 168 meses.
+INVESTIDOR: empresário, profissional liberal (médico, advogado, dentista, contador). Foco em valorização e patrimônio.
+MORADIA: trabalhador, renda até R$5.000, família, primeiro imóvel.
+Retorne APENAS JSON sem markdown: {"perfil":"investidor" ou "moradia","score":1-10,"argumento":"1 frase de abordagem direta"}`,
+        messages:[{role:'user',content:`Nome: ${lead.nome}\nCategoria: ${catLabel(lead.categoria)}\nEndereço: ${lead.endereco}`}]
+      })
+    });
+    const data = await res.json();
+    const text = (data.content||[]).map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    return JSON.parse(text);
+  } catch(e) {
+    const isInv = ['lawyer','doctor','dentist','accounting','car_dealer','real_estate_agency','insurance_agency'].includes(lead.categoria);
+    return { perfil:isInv?'investidor':'moradia', score:isInv?7:5, argumento:isInv?'Oportunidade de investimento em condomínio fechado com valorização em Ananindeua.':'Lote em condomínio fechado com parcelas acessíveis em Ananindeua.' };
+  }
+}
+
+async function iniciarBusca() {
+  const cats = getSelectedCats();
+  if (!cats.length) { setStatus('Selecione ao menos uma categoria.'); return; }
+  const [lat,lng] = document.getElementById('sel-region').value.split(',').map(Number);
+  const radius = parseInt(document.getElementById('sel-radius').value);
+  const soCell = document.getElementById('tog-autodescartar').checked;
+  const validar = document.getElementById('tog-validar').checked;
+  const btn = document.getElementById('btn-buscar');
+  btn.disabled = true;
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('export-bar').style.display='none';
+
+  let novos = [];
+  for (let i=0; i<cats.length && novos.length<MAX; i++) {
+    setStatus(`Buscando ${catLabel(cats[i])} (${i+1}/${cats.length}) — ${novos.length} encontrados...`,true);
+    const r = await fetchAllPlaces(cats[i],lat,lng,radius);
+    novos = novos.concat(r);
+    setProgress(Math.round(((i+1)/cats.length)*25));
+  }
+
+  novos = novos.slice(0,MAX);
+  const existingIds = new Set(allLeads.map(l=>l.place_id));
+  novos = novos.filter(l=>!existingIds.has(l.place_id));
+
+  if (!novos.length) { setStatus('Nenhum resultado novo. Tente outra região ou resete o histórico.'); btn.disabled=false; setProgress(0); return; }
+
+  addSeenIds(novos.map(l=>l.place_id));
+
+  setStatus(`${novos.length} locais. Buscando telefones e validando...`,true);
+  let descartados = 0;
+  const enriquecidos = [];
+
+  for (let i=0; i<novos.length; i++) {
+    const det = await fetchEnrich(novos[i].place_id);
+    const tel = det.telefone_raw || '';
+    const validacao = validarTelefone(tel);
+
+    novos[i].telefone = tel;
+    novos[i].telefone_clean = validacao.clean || '';
+    novos[i].tipo_tel = validacao.tipo;
+    novos[i].is_celular = validacao.isCelular;
+    if (det.endereco) novos[i].endereco = det.endereco;
+
+    if (soCell && tel && !validacao.isCelular) {
+      descartados++;
+    } else {
+      enriquecidos.push(novos[i]);
+    }
+    setProgress(25 + Math.round(((i+1)/novos.length)*35));
+  }
+
+  const paraClassificar = enriquecidos;
+  setStatus(`${paraClassificar.length} leads válidos (${descartados} fixos descartados). Classificando com IA...`,true);
+
+  const batchSize = 5;
+  for (let i=0; i<paraClassificar.length; i+=batchSize) {
+    const batch = paraClassificar.slice(i,Math.min(i+batchSize,paraClassificar.length));
+    const classified = await Promise.all(batch.map(l=>classifyWithAI(l)));
+    classified.forEach((c,j)=>{ if(paraClassificar[i+j]){ paraClassificar[i+j].perfil=c.perfil; paraClassificar[i+j].score=c.score; paraClassificar[i+j].argumento=c.argumento; paraClassificar[i+j].classificado=true; } });
+    allLeads = [...allLeads,...paraClassificar.slice(i,Math.min(i+batchSize,paraClassificar.length))];
+    setProgress(60+Math.round((Math.min(i+batchSize,paraClassificar.length)/paraClassificar.length)*40));
+    updateMetrics(); renderTable();
+  }
+
+  setProgress(0);
+  const celulares = allLeads.filter(l=>l.is_celular).length;
+  setStatus(`✅ ${allLeads.length} leads. ${celulares} celulares prontos para disparo. ${descartados} fixos descartados.`);
+  btn.disabled=false;
+  document.getElementById('export-bar').style.display='flex';
+  document.getElementById('export-lbl').textContent=`${allLeads.length} leads — ${celulares} celulares prontos para WhatsApp`;
+}
+
+function updateMetrics() {
+  document.getElementById('m-total').textContent=allLeads.length;
+  document.getElementById('m-cel').textContent=allLeads.filter(l=>l.is_celular).length;
+  document.getElementById('m-fix').textContent=allLeads.filter(l=>l.tipo_tel==='fixo'||l.tipo_tel==='fixo_especial').length;
+  document.getElementById('m-inv').textContent=allLeads.filter(l=>l.perfil==='investidor').length;
+  document.getElementById('m-mor').textContent=allLeads.filter(l=>l.perfil==='moradia').length;
+  document.getElementById('m-hi').textContent=allLeads.filter(l=>l.score>=7).length;
+}
+
+function getFiltered() {
+  const search=document.getElementById('search-box').value.toLowerCase();
+  return allLeads.filter(l=>{
+    if(search&&!l.nome.toLowerCase().includes(search))return false;
+    if(currentFilter==='celular')return l.is_celular;
+    if(currentFilter==='fixo')return !l.is_celular&&l.tipo_tel!=='';
+    if(currentFilter==='investidor')return l.perfil==='investidor';
+    if(currentFilter==='moradia')return l.perfil==='moradia';
+    if(currentFilter==='alto')return l.score>=7;
+    return true;
+  });
+}
+
+function renderTable() {
+  const filtered=getFiltered();
+  const tbody=document.getElementById('leads-body');
+  const empty=document.getElementById('empty-state');
+  if(!allLeads.length){empty.style.display='block';tbody.innerHTML='';return;}
+  empty.style.display='none';
+  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;color:#bbb;padding:2rem;">Nenhum lead com esse filtro.</td></tr>`;return;}
+  tbody.innerHTML=filtered.map(l=>{
+    const sc=l.score>=7?'s-hi':l.score>=4?'s-md':'s-lo';
+    const bc=l.perfil==='investidor'?'b-inv':'b-mor';
+    const tel=l.telefone_clean||l.telefone.replace(/\D/g,'')||'';
+    const tipoBadge=l.tipo_tel==='celular'?'<span class="badge b-cel">📱 celular</span>':l.tipo_tel==='fixo'||l.tipo_tel==='fixo_especial'?'<span class="badge b-fix">☎️ fixo</span>':l.tipo_tel==='sem_numero'?'<span class="badge b-inc">sem nº</span>':'<span class="badge b-inc">?</span>';
+    const msg=l.perfil==='investidor'
+      ?`{{1}}, boa tarde. Um número restrito de pessoas está sendo avisado sobre uma condição especial de investimento imobiliário em Ananindeua — antes de ir a público. Lote em condomínio fechado, escriturado em cartório. Valor de mercado na região: R$150 mil a R$200 mil. Condição à vista disponível agora: R$95 mil — para um número muito pequeno de unidades. Terra. Registro. Patrimônio físico. Posso te enviar os detalhes antes que essas unidades sejam liberadas para o mercado geral? Responda PARE para não receber mais mensagens.`
+      :`{{1}}, boa tarde. Temos lotes em condomínio fechado em Ananindeua com parcelas a partir de R$590/mês. Escriturado. Parcelamento direto 168 meses. Posso te enviar a planta e a simulação? Responda PARE para não receber mais mensagens.`;
+    return `<tr>
+      <td><div class="lead-name">${l.nome}</div><div class="lead-addr">${l.endereco.split(',').slice(0,2).join(',')}</div></td>
+      <td><span class="lead-cat">${catLabel(l.categoria)}</span></td>
+      <td class="tel-cell" style="color:${l.telefone?'#1a1a1a':'#ccc'}">${l.telefone||'—'}</td>
+      <td>${tipoBadge}</td>
+      <td>${l.classificado?`<span class="badge ${bc}">${l.perfil}</span>`:'<span style="font-size:11px;color:#ccc">...</span>'}</td>
+      <td>${l.classificado?`<span class="score-c ${sc}">${l.score}</span>`:'—'}</td>
+      <td class="arg-cell">${l.argumento||''}</td>
+      <td><div class="td-act">
+        ${l.is_celular&&tel?`<button class="btn-sm btn-wa" onclick="window.open('https://wa.me/55${tel}?text=${encodeURIComponent(msg)}','_blank')">WA</button>`:''}
+        <button class="btn-sm" onclick="remover('${l.place_id}')">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function remover(id) {
+  allLeads=allLeads.filter(l=>l.place_id!==id);
+  updateMetrics();renderTable();
+  if(!allLeads.length){document.getElementById('export-bar').style.display='none';document.getElementById('empty-state').style.display='block';}
+}
+
+function limparLista() {
+  if(!allLeads.length||confirm('Limpar lista?')){allLeads=[];updateMetrics();renderTable();document.getElementById('export-bar').style.display='none';document.getElementById('empty-state').style.display='block';setStatus('');}
+}
+
+function exportarCSV(tipo) {
+  const f=tipo==='celular'?allLeads.filter(l=>l.is_celular):getFiltered();
+  const h=['Nome','Endereço','Telefone','Tipo','Perfil','Score','Argumento'];
+  const rows=f.map(l=>[`"${l.nome.replace(/"/g,'""')}"`,`"${l.endereco.replace(/"/g,'""')}"`,l.telefone_clean||l.telefone,l.tipo_tel,l.perfil,l.score,`"${l.argumento.replace(/"/g,'""')}"`]);
+  const csv='\uFEFF'+[h.join(';'),...rows.map(r=>r.join(';'))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`leads_${tipo}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function copiarNumeros() {
+  const nums=allLeads.filter(l=>l.is_celular&&l.telefone_clean).map(l=>'55'+l.telefone_clean).join('\n');
+  navigator.clipboard.writeText(nums).then(()=>setStatus(`✅ ${allLeads.filter(l=>l.is_celular).length} celulares copiados com DDI 55.`));
+}
+
+updateSeenBadge();
+</script>
+</body>
+</html>
